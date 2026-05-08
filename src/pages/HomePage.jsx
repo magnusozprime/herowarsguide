@@ -1,274 +1,315 @@
 // src/pages/HomePage.jsx
-import { useRef, useState } from 'react';
+import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Play, ChevronDown, ChevronLeft, ChevronRight, Search } from 'lucide-react';
-import { HEROES, TIERS, TIER_COLORS, getHeroesByTier } from '../data/heroes';
-import { POSTS } from '../data/posts';
-import { SITE } from '../data/config';
-import { Button, SectionHeading, HeroCard, PostCard, TierBadge } from '../components/ui';
-import styles from './HomePage.module.css';
+import Particles from '../components/ui/Particles.jsx';
+import Sidebar from '../components/ui/Sidebar.jsx';
+import Countdown from '../components/ui/Countdown.jsx';
+import { HEROES, ROLE_META } from '../data/heroes.js';
+import { POSTS, EVENTS, NEWS_TABS } from '../data/posts.js';
 
-/* ── Banner ─────────────────────────────────────────── */
-function Banner() {
+/* ── 1. Hero Banner ─────────────────────────────────────────── */
+function HeroBanner() {
+  const heading = 'Ultimate Hero Wars Guide';
+  const words   = heading.split(' ');
+  const last2   = words.splice(-2).join(' ');
+  const plain   = words.join(' ');
+
   return (
-    <section className={styles.banner}>
-      <div className={styles.bannerBg} />
-      <div className={styles.bannerOverlay} />
-      <div className={`container ${styles.bannerContent}`}>
-        <p className={styles.eyebrow}>
-          <span className={styles.eyebrowLine} />
-          The Ultimate Community Resource
-          <span className={styles.eyebrowLine} />
-        </p>
-        <h1 className={styles.bannerHeading}>
-          Ultimate Hero Wars <span>Guide</span>
+    <section className="hwg-hero-banner" id="bannerSection">
+      <div className="hero-banner__bg" />
+      <Particles />
+      <div className="hwg-container hero-banner__content">
+        <p className="hero-banner__eyebrow">The Ultimate Community Resource</p>
+        <h1 className="hero-banner__heading">
+          {plain} <span>{last2}</span>
         </h1>
-        <p className={styles.bannerSub}>
-          Hero Wars Calendar, News, Hero Guides, Tier Lists & more — updated daily.
+        <p className="hero-banner__subheading">
+          Hero Wars Calendar, News, Hero Guides, Tier Lists &amp; more — updated daily by the community.
         </p>
-        <div className={styles.bannerCtas}>
-          <Button to="/heroes">Use Tools</Button>
-          <Button to="/guides" variant="outline">Latest News</Button>
-          <Button to="/events" variant="ghost">Active Events</Button>
+        <div className="hero-banner__ctas">
+          <Link to="/heroes" className="hwg-btn hwg-btn--primary">USE TOOLS</Link>
+          <Link to="/news"   className="hwg-btn hwg-btn--outline">LATEST NEWS</Link>
+          <Link to="/events" className="hwg-btn hwg-btn--ghost">ACTIVE EVENTS</Link>
         </div>
-        <a href="#heroes" className={styles.scrollChevron} aria-label="Scroll down">
-          <ChevronDown size={36} />
-        </a>
       </div>
     </section>
   );
 }
 
-/* ── Hero Carousel ──────────────────────────────────── */
-function HeroCarousel() {
+/* ── 2. Hero Carousel ───────────────────────────────────────── */
+function HeroesSection() {
   const carouselRef = useRef(null);
-  const [query, setQuery]   = useState('');
-  const [role,  setRole]    = useState('');
-
-  const roles = [...new Set(HEROES.map(h => h.role))].sort();
-  const filtered = HEROES.filter(h => {
-    const matchName = !query || h.name.toLowerCase().includes(query.toLowerCase());
-    const matchRole = !role  || h.role === role;
-    return matchName && matchRole;
-  });
-
-  const scroll = (dir) => {
-    carouselRef.current?.scrollBy({ left: dir * 340, behavior: 'smooth' });
-  };
+  const scroll = dir => carouselRef.current?.scrollBy({ left: dir * 320, behavior: 'smooth' });
 
   return (
-    <section className={`section ${styles.heroesSection}`} id="heroes">
-      <div className="container">
-        <SectionHeading
-          title="Find a <span>Character</span>"
-          subtitle="Browse all heroes in Hero Wars Web / Dominion Era"
-          link="/heroes"
-          linkLabel="View All Heroes"
-        />
-        <div className={styles.carouselControls}>
-          <div className={styles.carouselSearch}>
-            <Search size={14} className={styles.searchIcon} />
-            <input
-              type="search"
-              placeholder="Search hero…"
-              value={query}
-              onChange={e => setQuery(e.target.value)}
-            />
+    <section className="hwg-heroes-section hwg-section" id="heroes">
+      <div className="hwg-container">
+        <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:18}}>
+          <div style={{display:'flex',alignItems:'center',gap:10,fontFamily:'var(--font-heading)',fontSize:'1.1rem',fontWeight:700,letterSpacing:'.08em',textTransform:'uppercase',color:'var(--color-heading)'}}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="20" height="20" style={{color:'var(--color-text-muted)'}}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            FIND A CHARACTER
           </div>
-          <select value={role} onChange={e => setRole(e.target.value)} className={styles.roleFilter}>
-            <option value="">All Roles</option>
-            {roles.map(r => <option key={r} value={r}>{r}</option>)}
-          </select>
+          <Link to="/heroes" style={{fontFamily:'var(--font-heading)',fontSize:'.9rem',fontWeight:700,letterSpacing:'.06em',textTransform:'uppercase',color:'var(--color-heading)'}}>
+            FILTER BY ROLE ▾
+          </Link>
         </div>
-        <div className={styles.carouselWrapper}>
-          <button className={`${styles.carouselBtn} ${styles.prev}`} onClick={() => scroll(-1)} aria-label="Previous">
-            <ChevronLeft size={18} />
-          </button>
-          <div className={styles.carousel} ref={carouselRef}>
-            {filtered.map(hero => <HeroCard key={hero.id} hero={hero} />)}
-            {filtered.length === 0 && (
-              <p style={{ color: 'var(--color-text-muted)', padding: '24px 0' }}>No heroes match.</p>
-            )}
+
+        <div style={{position:'relative'}}>
+          <button className="carousel-arrow carousel-prev" onClick={() => scroll(-1)} aria-label="Previous">‹</button>
+
+          <div className="heroes-carousel" ref={carouselRef}>
+            {HEROES.slice(0, 20).map(hero => {
+              const role = hero.role.toLowerCase();
+              const meta = ROLE_META[role] || { color: '#f5a623', icon: '⚔' };
+              return (
+                <div key={hero.id} className="hwg-hero-card">
+                  <div className="hero-role-wrap">
+                    <div className="role-diamond-outer">
+                      <div className="role-diamond-inner" style={{color: meta.color}}>
+                        {meta.icon}
+                      </div>
+                    </div>
+                  </div>
+                  <Link to={`/heroes/${hero.id}`} style={{display:'contents'}}>
+                    <div className="hero-card__inner">
+                      <div className="hero-card__img">
+                        <div className="hero-card__placeholder">⚔</div>
+                      </div>
+                      <span className={`hwg-tier-badge tier-${hero.tier.toLowerCase()}`}
+                        style={{position:'absolute',bottom:30,right:4,zIndex:5}}>
+                        {hero.tier}
+                      </span>
+                      <div className="hero-card__footer">
+                        <div className="hero-card__name">{hero.name}</div>
+                      </div>
+                    </div>
+                  </Link>
+                </div>
+              );
+            })}
           </div>
-          <button className={`${styles.carouselBtn} ${styles.next}`} onClick={() => scroll(1)} aria-label="Next">
-            <ChevronRight size={18} />
-          </button>
+
+          <button className="carousel-arrow carousel-next" onClick={() => scroll(1)} aria-label="Next">›</button>
         </div>
-        <div style={{ textAlign: 'center', marginTop: 32 }}>
-          <Button to="/heroes" variant="outline">View All Heroes</Button>
+
+        <div style={{textAlign:'center',marginTop:28}}>
+          <Link to="/heroes" className="hwg-btn hwg-btn--primary">VIEW ALL HEROES</Link>
         </div>
       </div>
     </section>
   );
 }
 
-/* ── News Grid ──────────────────────────────────────── */
-function NewsGrid() {
+/* ── 3. News + Sidebar ──────────────────────────────────────── */
+function NewsSection() {
+  const [activeTab, setActiveTab] = useState('all');
+  const filtered = activeTab === 'all' ? POSTS : POSTS.filter(p => p.cat_slug === activeTab);
+
   return (
-    <section className={`section section--alt`} id="news">
-      <div className="container">
-        <SectionHeading
-          title="Latest <span>News</span>"
-          subtitle="Guides, updates, and tier list changes"
-          link="/guides"
-          linkLabel="All Articles"
-        />
-        <div className={styles.newsGrid}>
-          {POSTS.slice(0, 6).map(post => <PostCard key={post.id} post={post} />)}
-        </div>
-        <div style={{ textAlign: 'center', marginTop: 32 }}>
-          <Button to="/guides" variant="outline">View All Articles</Button>
+    <section className="hwg-section" id="news">
+      <div className="hwg-container">
+        <div className="hwg-content-sidebar">
+          {/* Main */}
+          <main role="main">
+            <div style={{marginBottom:22}}>
+              <h2 className="hwg-section-title" style={{display:'block'}}>Latest News</h2>
+            </div>
+
+            {/* Tabs */}
+            <div className="hwg-news-tabs" role="tablist">
+              {NEWS_TABS.map(tab => (
+                <button
+                  key={tab.key}
+                  className={`news-tab-btn${activeTab === tab.key ? ' active' : ''}`}
+                  onClick={() => setActiveTab(tab.key)}
+                  role="tab"
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {/* News items - horizontal layout */}
+            <div className="hwg-news-feed">
+              {filtered.slice(0, 3).map(post => (
+                <Link key={post.id} to={`/guides/${post.slug}`} className="hwg-news-item">
+                  <div className="news-item__thumb">
+                    {post.image
+                      ? <img src={post.image} alt={post.title} loading="lazy" />
+                      : <div className="news-item__thumb-placeholder">post thumbnail</div>
+                    }
+                    <span className="news-item__cat-badge">{post.category}</span>
+                  </div>
+                  <div className="news-item__body">
+                    <time className="news-item__date">{post.date}</time>
+                    <h3 className="news-item__title">{post.title}</h3>
+                    <p className="news-item__excerpt">{post.excerpt}</p>
+                    <span className="news-item__read-more">Read more →</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            <div style={{textAlign:'center',marginTop:24}}>
+              <Link to="/news" className="hwg-btn hwg-btn--primary">ALL NEWS &amp; UPDATES</Link>
+            </div>
+          </main>
+
+          {/* Sidebar */}
+          <Sidebar />
         </div>
       </div>
     </section>
   );
 }
 
-/* ── Events ─────────────────────────────────────────── */
-function Events() {
-  const eventPosts = POSTS.filter(p => p.category === 'Events');
+/* ── 4. Active Events ───────────────────────────────────────── */
+function EventsSection() {
   return (
-    <section className={`section`} id="events">
-      <div className="container">
-        <SectionHeading
-          title="Active <span>Events</span>"
-          subtitle="Current and upcoming Hero Wars events"
-          link="/events"
-          linkLabel="All Events"
-        />
-        <div className={styles.eventsGrid}>
-          {eventPosts.length > 0 ? eventPosts.map(post => (
-            <Link to={`/guides/${post.slug}`} key={post.id} className={styles.eventCard}>
-              <div className={styles.eventThumb} />
-              <div className={styles.eventBody}>
-                <p className={styles.eventLabel}>Event</p>
-                <h3 className={styles.eventTitle}>{post.title}</h3>
-                <p className={styles.eventExcerpt}>{post.excerpt}</p>
+    <section className="hwg-section" id="events">
+      <div className="hwg-container">
+        <div style={{textAlign:'center',marginBottom:28}}>
+          <h2 className="hwg-section-title">Active Events</h2>
+          <p className="hwg-section-subtitle">Hero Wars Calendar — Live event countdowns &amp; schedules</p>
+        </div>
+
+        <div className="hwg-events-list">
+          {EVENTS.map(ev => (
+            <Link key={ev.id} to={`/events/${ev.slug}`} className="hwg-event-card">
+              <div className="event-card__image">
+                {ev.image
+                  ? <img src={ev.image} alt={ev.title} loading="lazy" />
+                  : <div className="event-card__image-placeholder">🗓</div>
+                }
+              </div>
+              <div className="event-card__body">
+                {ev.type && <div className="event-card__type">{ev.type}</div>}
+                <div className="event-card__title">{ev.title}</div>
+                {ev.endDate && <Countdown endDate={ev.endDate} label="Ends in:" />}
               </div>
             </Link>
-          )) : (
-            <p style={{ color: 'var(--color-text-muted)', gridColumn: '1/-1' }}>
-              No active events right now. Check back soon!
-            </p>
-          )}
+          ))}
+        </div>
+
+        <div style={{textAlign:'center',marginTop:24}}>
+          <Link to="/events" className="hwg-btn hwg-btn--outline">ALL EVENTS</Link>
         </div>
       </div>
     </section>
   );
 }
 
-/* ── Tier List Preview ──────────────────────────────── */
-function TierPreview() {
+/* ── 5. Tier List Teaser ────────────────────────────────────── */
+function TierSection() {
+  const displayed = HEROES.slice(0, 8);
+
   return (
-    <section className={`section section--alt`} id="tier-list">
-      <div className="container">
-        <SectionHeading
-          title="Hero <span>Tier List</span>"
-          subtitle="S-tier picks for the current meta"
-          link="/tier-list"
-          linkLabel="Full Tier List"
-        />
-        <div className={styles.tierPreview}>
-          {TIERS.slice(0, 4).map(tier => {
-            const heroes = getHeroesByTier(tier);
-            const colors = TIER_COLORS[tier];
-            return (
-              <div key={tier} className={styles.tierRow}>
-                <span
-                  className={styles.tierLabel}
-                  style={{ background: colors.bg, color: colors.text }}
-                >
-                  {tier}
-                </span>
-                <div className={styles.tierHeroes}>
-                  {heroes.map(hero => (
-                    <Link
-                      key={hero.id}
-                      to={`/heroes/${hero.id}`}
-                      className={styles.tierThumb}
-                      title={hero.name}
-                    >
-                      {hero.img
-                        ? <img src={hero.img} alt={hero.name} loading="lazy" />
-                        : <span>{hero.name.slice(0,3)}</span>
-                      }
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
+    <section className="hwg-section" id="tier" style={{background:'var(--color-bg-2)'}}>
+      <div className="hwg-container">
+        <div style={{textAlign:'center',marginBottom:28}}>
+          <h2 className="hwg-section-title">Hero Tier List</h2>
+          <p className="hwg-section-subtitle">Best heroes ranked for PvP, PvE and Grand Arena</p>
         </div>
-        <div style={{ textAlign: 'center', marginTop: 32 }}>
-          <Button to="/tier-list">View Full Tier List</Button>
+
+        <table className="hwg-tier-table">
+          <thead>
+            <tr>
+              <th style={{width:52}}>Tier</th>
+              <th>Hero</th>
+              <th>Role</th>
+              <th>PvP</th>
+              <th>PvE</th>
+              <th>Overall</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {displayed.map(hero => (
+              <tr key={hero.id}>
+                <td style={{textAlign:'center'}}>
+                  <span className={`hwg-tier-badge tier-${hero.tier.toLowerCase()}`}>{hero.tier}</span>
+                </td>
+                <td>
+                  <div className="tier-hero-info">
+                    <div className="tier-hero-avatar">⚔</div>
+                    <div>
+                      <div className="tier-hero-name">{hero.name}</div>
+                      <div className="tier-hero-role" style={{textTransform:'capitalize'}}>{hero.role}</div>
+                    </div>
+                  </div>
+                </td>
+                <td style={{textTransform:'capitalize',color:'var(--color-text-muted)',fontSize:'.82rem'}}>{hero.role}</td>
+                <td><span className="tier-rating">{hero.pvp}/10</span></td>
+                <td><span className="tier-rating">{hero.pve}/10</span></td>
+                <td><span className="tier-rating">{hero.overall}/10</span></td>
+                <td>
+                  <Link to={`/heroes/${hero.id}`} className="hwg-btn hwg-btn--ghost" style={{padding:'5px 12px',fontSize:'.72rem'}}>
+                    Guide →
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <div style={{textAlign:'center',marginTop:24}}>
+          <Link to="/tier-list" className="hwg-btn hwg-btn--primary">SEE FULL TIER LIST</Link>
         </div>
       </div>
     </section>
   );
 }
 
-/* ── Newsletter ─────────────────────────────────────── */
+/* ── 6. Newsletter ──────────────────────────────────────────── */
 function Newsletter() {
-  const [email,   setEmail]   = useState('');
-  const [status,  setStatus]  = useState('');
-  const [loading, setLoading] = useState(false);
+  const [email, setEmail]   = useState('');
+  const [done,  setDone]    = useState(false);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = e => {
     e.preventDefault();
-    if (!email) return;
-    setLoading(true);
-    // Placeholder — wire to Mailchimp / ConvertKit / etc. later
-    setTimeout(() => {
-      setStatus('success');
-      setEmail('');
-      setLoading(false);
-    }, 800);
+    if (email) { setDone(true); setEmail(''); }
   };
 
   return (
-    <section className={styles.newsletter}>
-      <div className="container">
-        <div className={styles.newsletterInner}>
-          <div className={styles.newsletterText}>
-            <h2 className={styles.newsletterTitle}>Stay <span>Updated</span></h2>
-            <p className={styles.newsletterSub}>
-              Get Hero Wars news, tier list updates, and event alerts straight to your inbox.
-            </p>
-          </div>
-          <form className={styles.newsletterForm} onSubmit={handleSubmit}>
-            <div className={styles.newsletterGroup}>
-              <input
-                type="email"
-                placeholder="Your email address"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                required
-                className={styles.newsletterInput}
-                aria-label="Email address"
-              />
-              <Button type="submit" disabled={loading}>
-                {loading ? '…' : 'Subscribe'}
-              </Button>
-            </div>
-            {status === 'success' && (
-              <p className={styles.successMsg}>You're in! Welcome to the guild.</p>
-            )}
-          </form>
+    <section className="hwg-newsletter-bar">
+      <div className="hwg-container hwg-newsletter-bar__inner">
+        <div className="newsletter-bar__text">
+          <h3>Stay in the Loop</h3>
+          <p>Get the latest Hero Wars news, guides, and tier list updates delivered to your inbox.</p>
         </div>
+        <form className="hwg-newsletter-form" onSubmit={handleSubmit} noValidate>
+          <div className="newsletter-form__group">
+            <input
+              type="email"
+              className="newsletter-input"
+              placeholder="Enter your email address…"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              required
+            />
+            <button type="submit" className="newsletter-submit-btn">SUBSCRIBE</button>
+          </div>
+          <p className="newsletter-form__notice">
+            {done ? '✓ You\'re subscribed!' : 'No spam. Unsubscribe anytime.'}
+          </p>
+        </form>
       </div>
     </section>
   );
 }
 
-/* ── HomePage ───────────────────────────────────────── */
+/* ── Page ───────────────────────────────────────────────────── */
 export default function HomePage() {
   return (
     <>
-      <Banner />
-      <HeroCarousel />
-      <NewsGrid />
-      <Events />
-      <TierPreview />
+      <HeroBanner />
+      <HeroesSection />
+      <hr className="hwg-divider" />
+      <NewsSection />
+      <hr className="hwg-divider" />
+      <EventsSection />
+      <hr className="hwg-divider" />
+      <TierSection />
       <Newsletter />
     </>
   );
