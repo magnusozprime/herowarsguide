@@ -1,0 +1,94 @@
+/* Footer.module.css */
+.footer {
+  background: #080c18;
+  border-top: 1px solid var(--color-border);
+  padding-top: 64px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 48px;
+  padding-bottom: 48px;
+}
+.brand {}
+.logo {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1;
+  text-decoration: none;
+  margin-bottom: 12px;
+}
+.logoMain {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.logoSub {
+  font-size: .58rem;
+  letter-spacing: .22em;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+.about {
+  font-size: .88rem;
+  color: var(--color-text-muted);
+  line-height: 1.7;
+  margin-top: 8px;
+  max-width: 300px;
+}
+.social { display: flex; gap: 8px; margin-top: 16px; }
+.socialLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px; height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  transition: all var(--trans-fast);
+  text-decoration: none;
+}
+.socialLink:hover { color: var(--color-accent); border-color: var(--color-accent); }
+
+.col {}
+.colTitle {
+  font-family: var(--font-heading);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: 16px;
+}
+.colLinks { display: flex; flex-direction: column; gap: 10px; }
+.colLinks a {
+  font-size: .88rem;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition: color var(--trans-fast);
+}
+.colLinks a:hover { color: #fff; }
+
+.bottom {
+  border-top: 1px solid var(--color-border);
+  padding-block: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.copy { font-size: .8rem; color: var(--color-text-muted); }
+.bottomLinks { display: flex; gap: 24px; }
+.bottomLinks a { font-size: .8rem; color: var(--color-text-muted); text-decoration: none; transition: color var(--trans-fast); }
+.bottomLinks a:hover { color: #fff; }
+
+@media (max-width: 1024px) { .grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) {
+  .grid { grid-template-columns: 1fr; gap: 32px; }
+  .bottom { flex-direction: column; text-align: center; }
+}
